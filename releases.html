@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Releases</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e14;
+    --panel: #11161f;
+    --panel-2: #161d29;
+    --line: #222b3a;
+    --text: #e7ecf5;
+    --muted: #8d99ad;
+    --dim: #64718a;
+    --new: #4ade80;
+    --pre: #fbbf24;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scrollbar-color: #2a3446 transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 520px at 50% -220px, #17263f 0%, transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: #7cc0ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- header ---------- */
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 14, 20, .82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: .2px; }
+  .brand .sub { color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+
+  .spacer { flex: 1; }
+
+  button {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 7px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background .15s, border-color .15s, transform .06s;
+    white-space: nowrap;
+  }
+  button:hover { background: #1d2635; border-color: #2e3a4e; }
+  button:active { transform: translateY(1px); }
+  button.ghost { background: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--new); box-shadow: 0 0 0 3px rgba(74, 222, 128, .14); }
+
+  /* ---------- layout ---------- */
+
+  main { max-width: 960px; margin: 0 auto; padding: 18px 20px 60px; }
+
+  /* ---------- new banner ---------- */
+
+  #banner:empty { display: none; }
+
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: linear-gradient(90deg, rgba(74, 222, 128, .12), rgba(74, 222, 128, .03));
+    border: 1px solid rgba(74, 222, 128, .28);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .banner strong { color: #86efac; }
+  .banner .spacer { flex: 1; }
+
+  /* ---------- view switch ---------- */
+
+  .views-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .views {
+    display: inline-flex;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .vbtn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 5px 13px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .vbtn:hover { background: transparent; color: var(--text); }
+  .vbtn.on { background: #24324a; color: var(--text); font-weight: 600; }
+
+  /* ---------- filters ---------- */
+
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+  .chip:hover { color: var(--text); background: var(--panel-2); }
+  .chip.on { color: #0b0e14; background: var(--text); border-color: var(--text); font-weight: 600; }
+  .chip .n { opacity: .55; margin-left: 6px; font-variant-numeric: tabular-nums; }
+
+  .toggle {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle input { accent-color: #58b6ff; margin: 0; }
+
+  /* ---------- cards ---------- */
+
+  .feed { display: grid; gap: 12px; }
+
+  .card {
+    position: relative;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px 17px 14px 19px;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--accent, #4b5a72);
+    opacity: .9;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .repo {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent, var(--muted));
+  }
+
+  .pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    line-height: 1.5;
+  }
+  .pill.new { color: #0b0e14; background: var(--new); }
+  .pill.pre { color: var(--pre); border: 1px solid rgba(251, 191, 36, .4); background: rgba(251, 191, 36, .08); }
+
+  .when { margin-left: auto; color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+  .when[title] { cursor: help; }
+
+  .card h2 {
+    margin: 0 0 3px;
+    font-size: 16.5px;
+    line-height: 1.35;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+  .card h2 a { color: var(--text); }
+  .card h2 a:hover { color: #9fd0ff; text-decoration: none; }
+
+  .meta {
+    color: var(--dim);
+    font-size: 12.5px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .meta .sep { opacity: .4; }
+
+  /* ---------- notes ---------- */
+
+  .notes {
+    position: relative;
+    max-height: 15rem;
+    overflow: hidden;
+    font-size: 13.5px;
+    color: #c3cddd;
+    border-top: 1px solid rgba(255, 255, 255, .05);
+    padding-top: 10px;
+  }
+  .notes.clamped::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 4rem;
+    background: linear-gradient(180deg, transparent, #121823 85%);
+    pointer-events: none;
+  }
+  .notes.open { max-height: none; }
+  .notes.open::after { display: none; }
+
+  .notes > :first-child { margin-top: 0; }
+  .notes > :last-child { margin-bottom: 0; }
+  .notes p { margin: 0 0 .6em; }
+  .notes h3, .notes h4, .notes h5, .notes h6 {
+    margin: .9em 0 .4em;
+    font-size: 13.5px;
+    color: var(--text);
+    letter-spacing: .01em;
+  }
+  .notes ul, .notes ol { margin: 0 0 .7em; padding-left: 1.35em; }
+  .notes li { margin: .18em 0; }
+  .notes code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 12px;
+    background: #0c1119;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 1px 5px;
+  }
+  .notes pre {
+    background: #0c1119;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+  }
+  .notes pre code { border: 0; padding: 0; background: none; }
+  .notes blockquote {
+    margin: .6em 0;
+    padding: 2px 0 2px 12px;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+  }
+  .notes hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+  .notes img { max-width: 100%; border-radius: 6px; }
+
+  .more {
+    margin-top: 8px;
+    font-size: 12.5px;
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    color: #7cc0ff;
+  }
+  .more:hover { background: none; text-decoration: underline; }
+
+  /* ---------- assets ---------- */
+
+  .assets {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 11px;
+  }
+  .asset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    background: #0d131c;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 9px;
+    max-width: 100%;
+  }
+  .asset:hover { color: var(--text); border-color: #33415a; text-decoration: none; }
+  .asset .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 260px;
+  }
+  .asset .size { color: var(--dim); font-variant-numeric: tabular-nums; }
+
+  /* ---------- states ---------- */
+
+  .empty {
+    text-align: center;
+    color: var(--dim);
+    padding: 48px 20px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+  }
+
+  .error {
+    border: 1px solid rgba(248, 113, 113, .35);
+    background: rgba(248, 113, 113, .07);
+    color: #fca5a5;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .error b { color: #fecaca; }
+
+  .skeleton {
+    height: 96px;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, #121822 25%, #172030 50%, #121822 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+  }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  /* ---------- settings ---------- */
+
+  .settings {
+    margin-top: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    padding: 16px 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .settings[hidden] { display: none; }
+  .settings h3 { margin: 0 0 6px; font-size: 14px; color: var(--text); }
+  .settings p { margin: 0 0 10px; }
+  .settings .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .settings input {
+    flex: 1;
+    min-width: 220px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: #0b1017;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .settings input:focus { outline: 2px solid #2b4a6f; outline-offset: -1px; }
+  .hint { color: var(--dim); font-size: 12px; margin-top: 8px; }
+
+  /* ---------- footer ---------- */
+
+  footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+    color: var(--dim);
+    font-size: 12px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  footer .sep { opacity: .4; }
+
+  @media (max-width: 620px) {
+    .bar { padding: 12px 16px; }
+    main { padding: 14px 16px 50px; }
+    .brand .sub { display: none; }
+    .when { margin-left: 0; width: 100%; }
+    .toggle { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <h1>Releases</h1>
+      <span class="sub" id="sub">4 repos</span>
+    </div>
+    <div class="spacer"></div>
+    <button id="refresh" title="Reload all four feeds (R)">
+      <span id="refreshIcon">↻</span> Refresh
+    </button>
+    <button id="seenBtn" class="ghost" title="Mark every listed release as read">Mark all read</button>
+    <button id="settingsBtn" class="ghost" title="Optional GitHub token">⚙</button>
+  </div>
+</header>
+
+<main>
+  <div id="banner"></div>
+  <div id="errors"></div>
+  <div class="views-row">
+    <div class="views" id="views" role="group" aria-label="View">
+      <button class="vbtn" data-view="latest" aria-pressed="true">Latest per repo</button>
+      <button class="vbtn" data-view="all" aria-pressed="false">All releases</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="hidePre"> Hide pre-releases</label>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="feed" id="feed"></div>
+
+  <section class="settings" id="settings" hidden>
+    <h3>Optional: GitHub token</h3>
+    <p>
+      Anonymous GitHub API calls are limited to 60 per hour per IP address. A
+      personal access token raises that to 5,000 per hour. The token is stored
+      only in this browser's local storage and is sent directly to api.github.com.
+      No scopes are needed for public repos.
+    </p>
+    <div class="row">
+      <input id="token" type="password" placeholder="ghp_… (leave empty for anonymous)" autocomplete="off" spellcheck="false">
+      <button id="saveToken">Save</button>
+      <button id="clearToken" class="ghost">Clear</button>
+    </div>
+    <div class="hint" id="tokenHint"></div>
+  </section>
+</main>
+
+<footer>
+  <span>Source: GitHub public API</span>
+  <span class="sep">·</span>
+  <span id="rate">rate limit unknown</span>
+  <span class="sep">·</span>
+  <span id="lastCheck">never refreshed</span>
+</footer>
+
+<noscript>
+  <p style="padding:20px">This page needs JavaScript to load release data from GitHub.</p>
+</noscript>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ------------------------------------------------------------------ *
+   *  Configuration — edit this list to add or remove repos.
+   * ------------------------------------------------------------------ */
+
+  const REPOS = [
+    { slug: "recompdev/tequila",              name: "Tequila",         color: "#f0a35e" },
+    { slug: "skuza-oss/vodka",                name: "VODKA",           color: "#58b6ff" },
+    { slug: "larp-more-better/larp-more-better", name: "larp-more-better", color: "#b98cff" },
+    { slug: "shadder6/SHADDER",               name: "SHADDER",         color: "#5fd98a" }
+  ];
+
+  const PER_REPO = 15;          // releases fetched per repo
+  const AUTO_REFRESH_MS = 15 * 60 * 1000;
+  const CLAMP_CHARS = 520;      // notes longer than this get a "show more"
+
+  const KEY = {
+    seen:      "ghfeed.seen.v1",
+    cache:     "ghfeed.cache.v1",
+    token:     "ghfeed.token.v1",
+    lastCheck: "ghfeed.lastcheck.v1",
+    seeded:    "ghfeed.seeded.v1",
+    view:      "ghfeed.view.v1"
+  };
+
+  /* ------------------------------------------------------------------ *
+   *  Storage (with in-memory fallback for locked-down file:// contexts)
+   * ------------------------------------------------------------------ */
+
+  const store = (() => {
+    let ok = true;
+    try {
+      localStorage.setItem("__probe", "1");
+      localStorage.removeItem("__probe");
+    } catch { ok = false; }
+    const mem = new Map();
+    return {
+      get(k) {
+        if (!ok) return mem.has(k) ? mem.get(k) : null;
+        try { return localStorage.getItem(k); } catch { return null; }
+      },
+      set(k, v) {
+        if (!ok) { mem.set(k, v); return; }
+        try { localStorage.setItem(k, v); } catch { /* quota / private mode */ }
+      },
+      del(k) {
+        if (!ok) { mem.delete(k); return; }
+        try { localStorage.removeItem(k); } catch {}
+      }
+    };
+  })();
+
+  const readJSON = (key, fallback) => {
+    const raw = store.get(key);
+    if (!raw) return fallback;
+    try { return JSON.parse(raw); } catch { return fallback; }
+  };
+
+  /* ------------------------------------------------------------------ *
+   *  State
+   * ------------------------------------------------------------------ */
+
+  const state = {
+    items: [],
+    errors: [],
+    filter: "all",
+    view: store.get(KEY.view) === "all" ? "all" : "latest",
+    hidePre: false,
+    rate: null,
+    loading: false,
+    lastCheck: Number(store.get(KEY.lastCheck)) || 0,
+    seen: new Set(readJSON(KEY.seen, []))
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ------------------------------------------------------------------ *
+   *  Fetching
+   * ------------------------------------------------------------------ */
+
+  function authHeaders() {
+    const token = (store.get(KEY.token) || "").trim();
+    const h = { "Accept": "application/vnd.github+json" };
+    if (token) h["Authorization"] = "Bearer " + token;
+    return h;
+  }
+
+  function normalize(repo, r) {
+    return {
+      id: r.id,
+      repo: repo.slug,
+      repoName: repo.name,
+      color: repo.color,
+      tag: r.tag_name,
+      title: r.name || r.tag_name,
+      url: r.html_url,
+      published: r.published_at || r.created_at || new Date(0).toISOString(),
+      prerelease: !!r.prerelease,
+      body: r.body || "",
+      assets: (r.assets || [])
+        .filter(a => /^https?:\/\//.test(a.browser_download_url || ""))
+        .map(a => ({ name: a.name, url: a.browser_download_url, size: a.size || 0 }))
+    };
+  }
+
+  async function fetchRepo(repo) {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo.slug}/releases?per_page=${PER_REPO}`,
+      { headers: authHeaders(), cache: "no-store", signal: AbortSignal.timeout(15000) }
+    ).catch(() => {
+      throw new Error("Couldn't reach GitHub. If this is a file preview, download the page and open it in a browser. Otherwise check your connection or content blocker.");
+    });
+
+    const remaining = res.headers.get("x-ratelimit-remaining");
+    if (remaining != null) state.rate = Number(remaining);
+
+    if (!res.ok) {
+      if (res.status === 403 || res.status === 429) {
+        throw new Error("GitHub API rate limit reached — add a token in ⚙ settings, or wait for the hourly reset.");
+      }
+      if (res.status === 404) {
+        throw new Error("Repository not found (404). It may have been renamed or made private.");
+      }
+      throw new Error(`GitHub returned HTTP ${res.status}.`);
+    }
+
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("Unexpected response from GitHub.");
+    return data.filter(r => !r.draft).map(r => normalize(repo, r));
+  }
+
+  async function refresh() {
+    if (state.loading) return;
+    state.loading = true;
+    setBusy(true);
+
+    const results = await Promise.allSettled(REPOS.map(fetchRepo));
+    const items = [];
+    const errors = [];
+
+    results.forEach((res, i) => {
+      if (res.status === "fulfilled") items.push(...res.value);
+      else errors.push({ repo: REPOS[i], message: res.reason?.message || String(res.reason) });
+    });
+
+    // Keep whatever we had cached for repos that failed, so the page never
+    // silently loses entries just because one request was throttled.
+    if (errors.length) {
+      const cached = readJSON(KEY.cache, []);
+      const failed = new Set(errors.map(e => e.repo.slug));
+      for (const it of cached) {
+        if (failed.has(it.repo) && !items.some(x => x.id === it.id)) items.push(it);
+      }
+    }
+
+    items.sort((a, b) => new Date(b.published) - new Date(a.published));
+
+    state.items = items;
+    state.errors = errors;
+    state.loading = false;
+    state.lastCheck = Date.now();
+
+    store.set(KEY.cache, JSON.stringify(items));
+    store.set(KEY.lastCheck, String(state.lastCheck));
+
+    // First ever run: adopt everything as the baseline so the feed doesn't
+    // open with dozens of "new" badges.
+    if (!store.get(KEY.seeded) && items.length) {
+      for (const it of items) state.seen.add(it.id);
+      store.set(KEY.seeded, "1");
+      persistSeen();
+    }
+
+    setBusy(false);
+    render();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Seen / new tracking
+   * ------------------------------------------------------------------ */
+
+  function persistSeen() {
+    // Cap growth; oldest entries fall off first.
+    const arr = Array.from(state.seen).slice(-1500);
+    state.seen = new Set(arr);
+    store.set(KEY.seen, JSON.stringify(arr));
+  }
+
+  const isNew = (it) => !state.seen.has(it.id);
+
+  function markSeen(ids) {
+    let changed = false;
+    for (const id of ids) {
+      if (!state.seen.has(id)) { state.seen.add(id); changed = true; }
+    }
+    if (changed) { persistSeen(); render(); }
+  }
+
+  function newCount() {
+    return state.items.filter(isNew).length;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Markdown (escape first, then a deliberately small subset)
+   * ------------------------------------------------------------------ */
+
+  const esc = (s) => s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  function inline(text) {
+    const links = [];
+    let s = text;
+
+    s = s.replace(/\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+      links.push(`<a href="${url}" target="_blank" rel="noopener noreferrer">${label || url}</a>`);
+      return `\u0000${links.length - 1}\u0000`;
+    });
+
+    s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (m, pre, url) =>
+      `${pre}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*\w])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => links[Number(i)]);
+  }
+
+  function renderMarkdown(raw) {
+    const lines = esc(raw.replace(/\r\n?/g, "\n")).split("\n");
+    const out = [];
+    let para = [];
+    let list = null;        // "ul" | "ol"
+    let inCode = false;
+    let code = [];
+
+    const flushPara = () => {
+      if (para.length) { out.push(`<p>${inline(para.join(" "))}</p>`); para = []; }
+    };
+    const flushList = () => {
+      if (list) { out.push(`</${list}>`); list = null; }
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.replace(/\s+$/, "");
+
+      if (/^```/.test(line.trim())) {
+        if (inCode) { out.push(`<pre><code>${code.join("\n")}</code></pre>`); code = []; inCode = false; }
+        else { flushPara(); flushList(); inCode = true; }
+        continue;
+      }
+      if (inCode) { code.push(rawLine); continue; }
+
+      if (!line.trim()) { flushPara(); flushList(); continue; }
+
+      let m;
+
+      if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+        flushPara(); flushList();
+        const level = Math.min(m[1].length + 2, 6);
+        out.push(`<h${level}>${inline(m[2])}</h${level}>`);
+        continue;
+      }
+
+      if (/^\s*([-*_])\s*\1\s*\1\s*$/.test(line)) {
+        flushPara(); flushList(); out.push("<hr>"); continue;
+      }
+
+      if ((m = line.match(/^\s*[-*+]\s+(.*)$/))) {
+        flushPara();
+        if (list !== "ul") { flushList(); out.push("<ul>"); list = "ul"; }
+        out.push(`<li>${inline(m[1])}</li>`);
+        continue;
+      }
+
+      if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) {
+        flushPara();
+        if (list !== "ol") { flushList(); out.push("<ol>"); list = "ol"; }
+        out.push(`<li>${inline(m[1])}</li>`);
+        continue;
+      }
+
+      if ((m = line.match(/^&gt;\s?(.*)$/))) {
+        flushPara(); flushList();
+        out.push(`<blockquote>${inline(m[1])}</blockquote>`);
+        continue;
+      }
+
+      // Indented continuation of the previous list item
+      if (list && /^\s{2,}\S/.test(rawLine) && out.length && /^<li>/.test(out[out.length - 1])) {
+        out[out.length - 1] = out[out.length - 1].replace(/<\/li>$/, ` ${inline(line.trim())}</li>`);
+        continue;
+      }
+
+      para.push(line.trim());
+    }
+
+    flushPara(); flushList();
+    if (inCode && code.length) out.push(`<pre><code>${code.join("\n")}</code></pre>`);
+    return out.join("\n");
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Formatting helpers
+   * ------------------------------------------------------------------ */
+
+  const timeAgo = (iso) => {
+    const ms = Date.now() - new Date(iso).getTime();
+    const min = Math.floor(ms / 60000);
+    if (min < 1) return "just now";
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}h ago`;
+    const d = Math.floor(hr / 24);
+    if (d < 7) return `${d}d ago`;
+    const w = Math.floor(d / 7);
+    if (w < 5) return `${w}w ago`;
+    return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  };
+
+  const fullDate = (iso) => new Date(iso).toLocaleString(undefined, {
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+
+  const bytes = (n) => {
+    if (!n) return "";
+    const u = ["B", "KB", "MB", "GB"];
+    let i = 0, v = n;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return `${v < 10 && i > 0 ? v.toFixed(1) : Math.round(v)} ${u[i]}`;
+  };
+
+  /* ------------------------------------------------------------------ *
+   *  Rendering
+   * ------------------------------------------------------------------ */
+
+  function latestPerRepo(items) {
+    const best = new Map();
+    for (const it of items) {
+      const cur = best.get(it.repo);
+      if (!cur || new Date(it.published) > new Date(cur.published)) best.set(it.repo, it);
+    }
+    return Array.from(best.values());
+  }
+
+  // Items after the active view and pre-release toggle, before the repo filter.
+  function baseItems() {
+    const items = state.items.filter(it => !state.hidePre || !it.prerelease);
+    const shaped = state.view === "latest" ? latestPerRepo(items) : items;
+    return shaped.sort((a, b) => new Date(b.published) - new Date(a.published));
+  }
+
+  function renderViews() {
+    document.querySelectorAll("[data-view]").forEach(b => {
+      const on = b.dataset.view === state.view;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function render() {
+    renderFooter();
+    renderViews();
+    renderFilters();
+    renderErrors();
+    renderBanner();
+
+    const feed = $("feed");
+
+    if (!state.items.length) {
+      feed.innerHTML = state.loading
+        ? Array.from({ length: 3 }, () => '<div class="skeleton"></div>').join("")
+        : '<div class="empty">No releases loaded yet. Hit <b>Refresh</b> to fetch the feeds.</div>';
+      return;
+    }
+
+    const visible = baseItems().filter(it => state.filter === "all" || it.repo === state.filter);
+
+    if (!visible.length) {
+      feed.innerHTML = '<div class="empty">Nothing matches these filters.</div>';
+      return;
+    }
+
+    feed.innerHTML = visible.map(cardHTML).join("");
+    wireNotes();
+
+    // Tab title doubles as an unread counter.
+    const n = newCount();
+    document.title = (n ? `(${n}) ` : "") + "Releases";
+  }
+
+  function cardHTML(it) {
+    const fresh = isNew(it);
+    const notes = it.body.trim();
+    const clamped = notes.length > CLAMP_CHARS;
+
+    const assets = it.assets.slice(0, 4).map(a => `
+      <a class="asset" href="${a.url}" title="${esc(a.name)}">
+        <span class="name">${esc(a.name)}</span>
+        ${a.size ? `<span class="size">${bytes(a.size)}</span>` : ""}
+      </a>`).join("");
+
+    return `
+      <article class="card" style="--accent:${it.color}" data-id="${it.id}">
+        <div class="card-head">
+          <span class="repo">${esc(it.repoName)}</span>
+          ${fresh ? '<span class="pill new">new</span>' : ""}
+          ${it.prerelease ? '<span class="pill pre">pre-release</span>' : ""}
+          <time class="when" datetime="${it.published}" title="${esc(fullDate(it.published))}">${timeAgo(it.published)}</time>
+        </div>
+        <h2><a href="${it.url}" target="_blank" rel="noopener noreferrer" data-mark-read>${esc(it.title)}</a></h2>
+        <div class="meta">
+          <span>${esc(it.tag)}</span>
+          <span class="sep">·</span>
+          <span>${esc(fullDate(it.published))}</span>
+          ${it.assets.length ? `<span class="sep">·</span><span>${it.assets.length} file${it.assets.length === 1 ? "" : "s"}</span>` : ""}
+        </div>
+        ${notes ? `
+          <div class="notes${clamped ? " clamped" : ""}">${renderMarkdown(notes)}</div>
+          ${clamped ? '<button class="more" data-toggle-notes>Show full notes</button>' : ""}
+        ` : ""}
+        ${assets ? `<div class="assets">${assets}</div>` : ""}
+      </article>`;
+  }
+
+  function wireNotes() {
+    // Fade only where content really overflows.
+    document.querySelectorAll(".notes.clamped").forEach(el => {
+      if (el.scrollHeight <= el.clientHeight + 8) {
+        el.classList.remove("clamped");
+        const btn = el.parentElement.querySelector("[data-toggle-notes]");
+        if (btn) btn.remove();
+      }
+    });
+  }
+
+  function renderFilters() {
+    const counts = {};
+    for (const it of baseItems()) counts[it.repo] = (counts[it.repo] || 0) + 1;
+
+    const chip = (id, label, count, active) =>
+      `<button class="chip${active ? " on" : ""}" data-filter="${id}">${label}<span class="n">${count}</span></button>`;
+
+    $("filters").innerHTML = [
+      chip("all", "All", baseItems().length, state.filter === "all"),
+      ...REPOS.map(r => chip(r.slug, esc(r.name), counts[r.slug] || 0, state.filter === r.slug))
+    ].join("");
+  }
+
+  function renderErrors() {
+    $("errors").innerHTML = state.errors.map(e => `
+      <div class="error"><b>${esc(e.repo.name)}</b> — ${esc(e.message)}</div>
+    `).join("");
+  }
+
+  function renderBanner() {
+    const n = newCount();
+    if (!n) { $("banner").innerHTML = ""; return; }
+
+    const when = state.lastCheck
+      ? `since your last visit (${timeAgo(new Date(state.lastCheck).toISOString())})`
+      : "since your last visit";
+
+    $("banner").innerHTML = `
+      <div class="banner">
+        <span class="dot"></span>
+        <span><strong>${n}</strong> new release${n === 1 ? "" : "s"} ${when}</span>
+        <span class="spacer"></span>
+        <button id="markAll">Mark all read</button>
+      </div>`;
+  }
+
+  function setBusy(busy) {
+    const btn = $("refresh");
+    btn.disabled = busy;
+    $("refreshIcon").textContent = busy ? "…" : "↻";
+  }
+
+  function renderFooter() {
+    $("rate").textContent = state.rate == null
+      ? "rate limit unknown"
+      : `${state.rate} GitHub requests left this hour`;
+    $("lastCheck").textContent = state.lastCheck
+      ? `checked ${timeAgo(new Date(state.lastCheck).toISOString())}`
+      : "never refreshed";
+    $("sub").textContent = `${REPOS.length} repos · ${state.items.length} releases`;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Events
+   * ------------------------------------------------------------------ */
+
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+
+    const viewBtn = t.closest("[data-view]");
+    if (viewBtn) {
+      if (state.view !== viewBtn.dataset.view) {
+        state.view = viewBtn.dataset.view;
+        store.set(KEY.view, state.view);
+        render();
+      }
+      return;
+    }
+
+    const filter = t.closest("[data-filter]");
+    if (filter) {
+      state.filter = filter.dataset.filter;
+      render();
+      return;
+    }
+
+    if (t.closest("[data-toggle-notes]")) {
+      const card = t.closest(".card");
+      const notes = card.querySelector(".notes");
+      const btn = t.closest("[data-toggle-notes]");
+      const open = notes.classList.toggle("open");
+      notes.classList.toggle("clamped", !open);
+      btn.textContent = open ? "Show less" : "Show full notes";
+      return;
+    }
+
+    if (t.closest("#markAll")) {
+      markSeen(state.items.map(it => it.id));
+      return;
+    }
+
+    // Opening a release counts as reading it.
+    const link = t.closest("[data-mark-read]");
+    if (link) {
+      const card = link.closest(".card");
+      if (card) markSeen([Number(card.dataset.id)]);
+    }
+  });
+
+  $("hidePre").addEventListener("change", (e) => {
+    state.hidePre = e.target.checked;
+    render();
+  });
+
+  $("refresh").addEventListener("click", refresh);
+  $("seenBtn").addEventListener("click", () => markSeen(state.items.map(it => it.id)));
+
+  $("settingsBtn").addEventListener("click", () => {
+    const panel = $("settings");
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      $("token").value = store.get(KEY.token) || "";
+      $("tokenHint").textContent = store.get(KEY.token)
+        ? "A token is saved in this browser."
+        : "No token saved — requests are anonymous.";
+      $("token").focus();
+    }
+  });
+
+  $("saveToken").addEventListener("click", () => {
+    const v = $("token").value.trim();
+    if (v) store.set(KEY.token, v); else store.del(KEY.token);
+    $("tokenHint").textContent = v ? "Token saved." : "Token cleared.";
+    refresh();
+  });
+
+  $("clearToken").addEventListener("click", () => {
+    store.del(KEY.token);
+    $("token").value = "";
+    $("tokenHint").textContent = "Token cleared.";
+    refresh();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea")) return;
+    if (e.key === "r" || e.key === "R") refresh();
+  });
+
+  // Refresh the footer's relative timestamps without refetching.
+  setInterval(renderFooter, 60 * 1000);
+
+  setInterval(() => {
+    if (document.visibilityState === "visible") refresh();
+  }, AUTO_REFRESH_MS);
+
+  /* ------------------------------------------------------------------ *
+   *  Boot: paint cache instantly, then go to the network.
+   * ------------------------------------------------------------------ */
+
+  const cached = readJSON(KEY.cache, []);
+  if (Array.isArray(cached) && cached.length) {
+    state.items = cached.sort((a, b) => new Date(b.published) - new Date(a.published));
+    render();
+  } else {
+    render();
+  }
+
+  renderFooter();
+  refresh();
+})();
+</script>
+</body>
+</html>
