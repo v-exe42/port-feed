@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release Feed</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--text:#e8eaf0;--dim:#8b93a3;--accent:#6ea8fe;--new:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:24px 16px}
+h1{margin:0 0 4px;font-size:22px}
+a{color:var(--accent);text-decoration:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+article.new{border-color:var(--new)}
+.meta,#status{color:var(--dim);font-size:13px}
+.tag{border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;font-size:12px}
+.new .badge{color:var(--new);font-weight:700;margin-right:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font-size:13px}
+summary{cursor:pointer;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Release Feed</h1>
+<div id="status"></div>
+<div class="bar" id="filters"></div>
+<div class="bar"><button id="refresh">Refresh</button><button id="read">Mark all read</button></div>
+<div id="list"></div>
+</main>
+<script>
+// Add or remove repos here
+const REPOS = [
+  "recompdev/tequila",
+  "skuza-oss/vodka",
+  "larp-more-better/larp-more-better",
+  "shadder6/SHADDER"
+];
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let cache = load("rf-cache", {});           // repo -> releases
+let seen = load("rf-seen", {});             // repo -> ids already read
+let filter = "all";
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function link(text, href) {
+  const a = el("a", text);
+  a.href = href; a.target = "_blank"; a.rel = "noopener";
+  return a;
+}
+
+function render() {
+  const items = REPOS.flatMap(repo => (cache[repo] || []).map(r => ({ ...r, repo })))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const isNew = r => seen[r.repo] && !seen[r.repo].includes(r.id);
+  const count = items.filter(isNew).length;
+  document.title = (count ? `(${count}) ` : "") + "Release Feed";
+
+  $("filters").replaceChildren(...["all", ...REPOS].map(name => {
+    const b = el("button", name === "all" ? "All" : name.split("/")[1]);
+    b.setAttribute("aria-pressed", name === filter);
+    b.onclick = () => { filter = name; render(); };
+    return b;
+  }));
+
+  $("list").replaceChildren(...items.filter(r => filter === "all" || r.repo === filter).map(r => {
+    const card = el("article", "", isNew(r) ? "new" : "");
+    const head = el("div");
+    if (isNew(r)) head.append(el("span", "NEW", "badge"));
+    head.append(link(r.name, r.url));
+    if (r.pre) head.append(el("span", "pre-release", "tag"));
+    card.append(head, el("div", `${r.repo} · ${new Date(r.date).toLocaleString()}`, "meta"));
+    if (r.notes) {
+      const d = el("details");
+      d.append(el("summary", "Release notes"), el("pre", r.notes));
+      card.append(d);
+    }
+    return card;
+  }));
+}
+
+async function refresh() {
+  $("status").textContent = "Checking GitHub…";
+  const errors = [];
+  await Promise.all(REPOS.map(async repo => {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=15`);
+      if (!res.ok) throw new Error(res.status === 403 || res.status === 429 ? "rate limited, try again within an hour" : res.status === 404 ? "repo not found" : "HTTP " + res.status);
+      cache[repo] = (await res.json()).filter(r => !r.draft).map(r => ({
+        id: r.id, name: r.name || r.tag_name, url: r.html_url,
+        date: r.published_at, pre: r.prerelease, notes: r.body || ""
+      }));
+      // First visit: treat everything existing as already read
+      if (!seen[repo]) seen[repo] = cache[repo].map(r => r.id);
+    } catch (e) { errors.push(`${repo}: ${e.message}`); }
+  }));
+  save("rf-cache", cache); save("rf-seen", seen); save("rf-time", errors.length ? load("rf-time", 0) : Date.now());
+  $("status").textContent = errors.length ? "Couldn't update " + errors.join("; ") : "Updated " + new Date().toLocaleTimeString();
+  render();
+}
+
+$("refresh").onclick = refresh;
+$("read").onclick = () => {
+  for (const repo of REPOS) if (cache[repo]) seen[repo] = [...new Set([...(seen[repo] || []), ...cache[repo].map(r => r.id)])];
+  save("rf-seen", seen); render();
+};
+render();
+// Reuse results under 10 minutes old to stay within GitHub's limit
+const last = load("rf-time", 0);
+if (Date.now() - last > 6e5) refresh(); else $("status").textContent = "Updated " + new Date(last).toLocaleTimeString();
+setInterval(refresh, 30 * 6e4);
+</script>
+</body>
+</html>
