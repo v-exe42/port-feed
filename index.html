@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="description" content="Signal tracks new releases and commits from Tequila, Larp More Better, SHADDER, and Suspect in one live feed.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Signal — GitHub update tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8a65'/%3E%3Cpath d='M4 18h6l3-8 5 15 4-11 2 4h4' fill='none' stroke='%230a0d14' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/feed.css">
+  <link rel="stylesheet" href="css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#updates">Skip to updates</a>
+
+  <!-- Inline icon sprite: keeps the page dependency-free and works from file:// -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-release" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-commit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="bar">
+      <a class="brand" href="#top" aria-label="Signal — back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M4 18h6l3-8 5 15 4-11 2 4h4"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Signal</span>
+          <span class="brand-tag">update tracker</span>
+        </span>
+      </a>
+      <span class="bar-status"><span class="live-dot" aria-hidden="true"></span>Live from GitHub</span>
+      <div class="bar-actions">
+        <button type="button" class="btn btn-refresh" id="refresh" title="Reload all feeds (R)">
+          <svg class="icon" id="refreshIcon" aria-hidden="true"><use href="#i-refresh"/></svg>
+          <span class="btn-label" id="refreshLabel">Refresh</span>
+          <kbd>R</kbd>
+        </button>
+        <button type="button" class="btn btn-ghost" id="seenBtn" aria-label="Mark all updates as read" title="Mark every update as read">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+          <span class="btn-label">Mark all read</span>
+        </button>
+        <button type="button" class="btn btn-icon" id="settingsBtn" aria-label="Settings" title="Settings">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <span class="eyebrow hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Live GitHub tracker</span>
+        <h1 id="heroTitle">Every update.<br><span class="grad">One signal.</span></h1>
+        <p>New releases and commits from the projects you follow, pulled straight from GitHub. No account, no server.</p>
+      </div>
+      <dl class="hero-stats" aria-label="Tracker overview">
+        <div><dt>Projects</dt><dd id="statProjects">4</dd></div>
+        <div><dt>Updates tracked</dt><dd id="statUpdates">—</dd></div>
+        <div><dt>Last sync</dt><dd id="statSync">syncing…</dd></div>
+      </dl>
+    </section>
+
+    <div id="banner" aria-live="polite"></div>
+    <div id="errors" class="errors" role="alert"></div>
+
+    <section class="projects-section" aria-labelledby="projectsTitle">
+      <div class="section-head">
+        <div><span class="eyebrow">Watchlist</span><h2 id="projectsTitle">Tracked projects</h2></div>
+        <p class="section-note">Select a card to focus the feed</p>
+      </div>
+      <div class="projects" id="projects"></div>
+    </section>
+
+    <section class="updates-section" id="updates" aria-labelledby="updatesTitle">
+      <div class="section-head updates-head">
+        <div><span class="eyebrow">Activity</span><h2 id="updatesTitle">Latest updates</h2></div>
+        <p class="section-note" id="feedSummary">Loading updates…</p>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" id="viewSwitch" role="group" aria-label="Feed view">
+          <button type="button" data-view="timeline">Timeline</button>
+          <button type="button" data-view="latest">Latest per project</button>
+        </div>
+        <div class="segmented" id="kindSwitch" role="group" aria-label="Update type">
+          <button type="button" data-kind="all" aria-pressed="false">All types</button>
+          <button type="button" data-kind="release" class="is-on" aria-pressed="true">Releases</button>
+          <button type="button" data-kind="commit" aria-pressed="false">Commits</button>
+        </div>
+        <label class="switch" for="hidePre">
+          <input type="checkbox" id="hidePre">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span>Hide pre-releases</span>
+        </label>
+      </div>
+
+      <div class="filter-row">
+        <div class="chips" id="repoFilters" role="group" aria-label="Filter by project"></div>
+      </div>
+
+      <div class="feed" id="feed"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Signal · live data from the <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener noreferrer">GitHub REST API</a></span>
+      <div class="footer-meta">
+        <span class="rate" id="rateWrap"><span class="rate-dot" aria-hidden="true"></span><span id="rate">API quota unknown</span></span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span id="lastCheck">Not synced yet</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="settingsDialog" class="settings" aria-labelledby="settingsTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div><span class="eyebrow">Settings</span><h2 id="settingsTitle">GitHub access</h2></div>
+        <button type="button" class="icon-btn" id="closeSettings" aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <p class="dialog-copy">GitHub limits anonymous API calls to 60 per hour per IP address. A personal access token raises the limit to 5,000 per hour. Public repositories need no scopes.</p>
+      <label class="field-label" for="token">Personal access token <span>optional</span></label>
+      <div class="token-row">
+        <input id="token" type="password" placeholder="github_pat_… or ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="icon-btn token-eye" id="toggleToken" aria-label="Show token" title="Show token"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+      </div>
+      <div class="token-actions">
+        <button type="button" class="btn btn-primary" id="saveToken">Save token</button>
+        <button type="button" class="btn btn-ghost" id="clearToken">Clear</button>
+        <span class="token-status" id="tokenStatus">Using anonymous access</span>
+      </div>
+      <p class="field-hint">Stored only in this browser's local storage and sent only to <code>api.github.com</code>.</p>
+      <div class="dialog-divider"></div>
+      <div class="info-grid">
+        <div><span class="micro-label">API quota</span><strong id="settingsRate">—</strong></div>
+        <div><span class="micro-label">Each refresh</span><strong id="settingsFeeds">—</strong></div>
+      </div>
+      <p class="dialog-note">On your first visit, current updates are saved as a baseline. Anything published after that is marked <strong>NEW</strong> until you open it or mark it read. Read state, cache and settings stay on this device.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="max-width:1120px;margin:24px auto;padding:0 24px">Signal needs JavaScript to load live data from GitHub.</p>
+  </noscript>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/markdown.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
